@@ -18,10 +18,24 @@ ENTRY = (
 )
 
 
+def validate_entry(text: str) -> None:
+    """Enforce the competition gate: 1-199 chars, one line, not blank.
+
+    Raises ValueError (not AssertionError) so the checks survive
+    `python -O`, which strips plain asserts.
+    """
+    if not 1 <= len(text) <= 199:
+        raise ValueError(f"entry must be 1-199 characters, got {len(text)}")
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry must be a single line")
+    if not text.strip():
+        raise ValueError("entry must not be only whitespace")
+    if any(ord(ch) < 0x20 and ch not in "\t" for ch in text):
+        raise ValueError("entry must not contain control characters")
+
+
 def main() -> None:
-    # Self-check the competition gate: one line, 1-199 characters, English.
-    assert 1 <= len(ENTRY) <= 199, "entry must be 1-199 characters"
-    assert "\n" not in ENTRY, "entry must be a single line"
+    validate_entry(ENTRY)
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8") as f:
         f.write(ENTRY)
